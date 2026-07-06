@@ -73,6 +73,39 @@ No task trains anything.
 - **Learn:** Does an off-the-shelf embedder separate "normal" from "novel" well
   enough to be useful with zero labels?
 
+- **RESULT — measured 2026-07-06 (Experiment #1, real Loghub data). BANKED — do not re-run.**
+  - **Structured logs (BGL, 143 anomalies/2000, labeled): the dumb rule wins.**
+    A "unseen-template" regex rule hits F1 **0.71** (100% recall); the embedder
+    only F1 **0.36** (ROC-AUC 0.94 but PR-AUC 0.51; 14.4% false positives @ 90%
+    recall). For structured logs the model is the **wrong, costlier tool** —
+    rules-first, per the escalation ladder. Cost ~18ms/line.
+  - **Messy free-text logs (Mac, 354 shapes/2000, NO labels): the rule collapses,
+    the model stays calm.** The template rule cries wolf on **23%** of *normal*
+    lines (vs 8% on structured) → unusable. The embedder false-alarms on only
+    **2.3%** — ~10× calmer. This proves **calm, not catching** (no labels to score
+    catches against).
+  - **Semantic grouping was weak (1.7%)** and mostly near-duplicates differing by a
+    number (`DND Enabled: YES ↔ NO`). The model tolerates value-variation; it did
+    **not** surface rich "different words, same meaning" clusters.
+  - **Verdict:** logs are **rules-first**. The model's log niche is **real but
+    narrow** (messy/free-text where rules collapse) and **still unproven on
+    catching** — needs one *labeled messy-anomaly* test before betting on it.
+
+- **DO NOT REPEAT — settled dead-ends (so a future session doesn't burn time):**
+  - ❌ **Don't blindly swap to "a different model the same size."** The weak-grouping
+    result is almost certainly a **data ceiling** (Mac logs are near-duplicate-heavy;
+    little true synonymy exists to cluster), not a model ceiling. A lateral swap
+    can't beat a data ceiling. *The calm/FP results are model-robust and won't move.*
+  - ✅ **The only model swap worth doing** — and only *if messy logs become the
+    beachhead* — is to a **strictly stronger same-size embedder**, not a random one:
+    `bge-small-en-v1.5`, `gte-small`, or `e5-small-v2` (all ~30M, Pareto-better than
+    MiniLM on MTEB). Pre-register the test: same Mac log, same two metrics; only
+    care if semantic grouping jumps **>5%**. If it barely moves → confirms the data
+    ceiling, close the question permanently.
+  - ❌ **Don't pay to download a ~1GB labeled messy-log set now** to measure catching —
+    premature for a tier we've already shown is rules-first. Revisit only if logs
+    become the chosen wedge.
+
 ### 4.2 Command anomaly
 - **What:** Score a process/command-line as **benign vs suspicious**.
 - **Rung-0 method:** A handful of labeled example commands per class → centroid
@@ -131,7 +164,9 @@ without N trained models.
 
 This is a learning exercise; "done" means each POC answers its question:
 
-- [ ] Log anomaly: same line, different verdict per system, from baseline alone.
+- [x] **Log anomaly: DONE (2026-07-06).** Rules win on structured logs; model's
+      only niche is messy free-text, where it's *calm but not yet proven to catch*.
+      Rules-first verdict banked. (See §4.1 RESULT.)
 - [ ] Command anomaly: sensible benign/suspicious split with a dozen examples.
 - [ ] Router: clean local/cloud triage on held-out queries.
 - [ ] Entity resolution: same/different pairs separate above a stable threshold.
@@ -142,8 +177,9 @@ This is a learning exercise; "done" means each POC answers its question:
 
 - Which POC most *wants* to graduate to Rung 1? (Command anomaly is the likely
   candidate — "suspicious" is subtle and label-driven.)
-- Log anomaly: templating (Drain-style, no model) before embeddings — does the
-  cheap layer alone cover most of the value? (Cheapest-layer-first discipline.)
+- ~~Log anomaly: templating before embeddings — does the cheap layer cover most
+  of the value?~~ **ANSWERED (§4.1):** yes on structured logs (rule beats model);
+  the cheap layer is enough there. Model only earns its place on messy free-text.
 - Router: collect real "which model handled this well" labels from usage to fuel
   a Rung-1 fine-tune.
 - Datasets for the eventual fine-tune: `ai4privacy` (PII), public
