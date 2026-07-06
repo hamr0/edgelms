@@ -1,0 +1,17 @@
+{
+  "name": "edgelms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-training POCs for small local models on endpoint data — one frozen embedder, many jobs.",
+  "scripts": {
+    "log-anomaly": "node pocs/log-anomaly/run.js",
+    "command-anomaly": "node pocs/command-anomaly/run.js",
+    "router": "node pocs/router/run.js",
+    "entity-resolution": "node pocs/entity-resolution/run.js",
+    "all": "npm run log-anomaly && npm run command-anomaly && npm run router && npm run entity-resolution"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.0.0"
+  }
+}

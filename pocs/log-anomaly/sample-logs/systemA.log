@@ -1,0 +1,15 @@
+GET /api/orders 200 12ms
+GET /api/users 200 8ms
+GET /api/orders 200 14ms
+auth ok user=svc-batch
+POST /api/orders 201 22ms
+GET /api/users 200 9ms
+03:00 nightly batch job started
+03:00 batch: exporting orders table
+03:12 batch: 1.2M rows exported
+03:14 nightly batch job completed ok
+GET /api/orders 200 11ms
+GET /api/health 200 2ms
+auth ok user=svc-api
+POST /api/orders 201 19ms
+GET /api/users 200 10ms

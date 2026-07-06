@@ -1,0 +1,15 @@
+login success user=alice
+GET /home 200 15ms
+GET /dashboard 200 20ms
+checkout completed order=8821
+login success user=bob
+GET /home 200 13ms
+add to cart product=552
+GET /dashboard 200 18ms
+checkout completed order=8822
+login success user=carol
+GET /profile 200 11ms
+password changed user=bob
+GET /home 200 14ms
+add to cart product=119
+checkout completed order=8823
