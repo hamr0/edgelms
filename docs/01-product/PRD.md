@@ -92,16 +92,19 @@ No task trains anything.
     catching** — needs one *labeled messy-anomaly* test before betting on it.
 
 - **DO NOT REPEAT — settled dead-ends (so a future session doesn't burn time):**
-  - ❌ **Don't blindly swap to "a different model the same size."** The weak-grouping
-    result is almost certainly a **data ceiling** (Mac logs are near-duplicate-heavy;
-    little true synonymy exists to cluster), not a model ceiling. A lateral swap
-    can't beat a data ceiling. *The calm/FP results are model-robust and won't move.*
-  - ✅ **The only model swap worth doing** — and only *if messy logs become the
-    beachhead* — is to a **strictly stronger same-size embedder**, not a random one:
-    `bge-small-en-v1.5`, `gte-small`, or `e5-small-v2` (all ~30M, Pareto-better than
-    MiniLM on MTEB). Pre-register the test: same Mac log, same two metrics; only
-    care if semantic grouping jumps **>5%**. If it barely moves → confirms the data
-    ceiling, close the question permanently.
+  - ✅ **The same-size model swap was TESTED (2026-07-06) — data ceiling CONFIRMED.**
+    Swapped MiniLM → `bge-small-en-v1.5` (strictly stronger, same ~30M size) on the
+    *same* Mac log, same metric. Grouping moved only **1.7% → 3.3%** (a +1.6pt bump,
+    under the pre-registered **>5%** bar) and the new pairs were *noisier*, not richer
+    (e.g. it matched a calendar-sync line to a software-update line at 0.90 — spurious).
+    Decisive tell: **median nearest-neighbor similarity = 1.00 for BOTH models** — for
+    ≥half the lines a near-identical twin already exists in the corpus, so there is
+    little true synonymy for *any* model to cluster. **Conclusion: the weak grouping
+    was the DATA, not the model.** Reproduce via `EDGELMS_MODEL=Xenova/bge-small-en-v1.5
+    node experiments/01-log-anomaly/run-messy.js`.
+  - ❌ **Do NOT try yet another same-size model** (`gte-small`, `e5-small-v2`, …) on
+    this corpus expecting richer grouping — the ceiling is the data, not the weights.
+    (Aside: bge was even *calmer* — 0.2% vs 2.3% FP — but "calm" still isn't "catching".)
   - ❌ **Don't pay to download a ~1GB labeled messy-log set now** to measure catching —
     premature for a tier we've already shown is rules-first. Revisit only if logs
     become the chosen wedge.

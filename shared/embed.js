@@ -2,7 +2,10 @@
 // This is the whole thesis: we never train — we reuse a pretrained model.
 import { pipeline } from '@huggingface/transformers';
 
-const MODEL = 'Xenova/all-MiniLM-L6-v2'; // ~22M params, ~90MB, CPU-friendly
+// Default frozen embedder. Override for A/B experiments via EDGELMS_MODEL —
+// this keeps every POC on MiniLM while letting one experiment swap the model
+// as a single controlled variable (see PRD §4.1 "only swap worth doing").
+const MODEL = process.env.EDGELMS_MODEL || 'Xenova/all-MiniLM-L6-v2'; // ~22M params, ~90MB, CPU-friendly
 let _extractor = null;
 
 export async function getEmbedder() {

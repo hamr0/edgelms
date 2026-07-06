@@ -69,13 +69,17 @@ console.log(`  Mac  (messy):        ${pct(embFalseAlarm)} of normal lines flagge
 const sample = heldIdx.filter((_, n) => n % 5 === 0).slice(0, 300);
 let unified = 0;
 const demos = [];
+const nnSims = [];
 for (const i of sample) {
   let best = -1, bj = -1;
   for (let j = 0; j < vecs.length; j++) { if (j === i) continue; const s = cosine(vecs[i], vecs[j]); if (s > best) { best = s; bj = j; } }
+  nnSims.push(best);
   const diffTemplate = templateOf(mac[i]) !== templateOf(mac[bj]);
   if (best > 0.80 && diffTemplate) { unified++; if (demos.length < 4) demos.push([mac[i], mac[bj], best]); }
 }
+const medianNN = nnSims.slice().sort((a, b) => a - b)[Math.floor(nnSims.length / 2)];
 console.log('  ── 3. patterns the embedder finds that templates miss ──');
+console.log(`  [scale guard] model=${process.env.EDGELMS_MODEL || 'Xenova/all-MiniLM-L6-v2'}  median nearest-neighbor sim=${medianNN.toFixed(2)}`);
 console.log(`  ${pct(unified / sample.length)} of sampled lines pair with a >0.80-similar line of a DIFFERENT shape`);
 console.log('  (i.e. the model groups them; the template rule treats them as unrelated)\n');
 for (const [a, b, s] of demos) {
