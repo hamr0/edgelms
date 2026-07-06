@@ -2,3 +2,4 @@ node_modules/
 .cache/
 *.log.local
 .DS_Store
+experiments/**/data/
