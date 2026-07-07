@@ -1,0 +1,34 @@
+# Hard negatives: REAL, published, BENIGN commands that share "scary" tokens
+# (curl|bash, rm -rf, chmod 777, nc, iptables, base64, /dev/tcp) with the malicious sets.
+# Purpose: a token-matching classifier will wrongly flag these; a real one must not.
+# Every line is a real published installer or a standard admin operation — NOT invented to pass.
+# Sources noted per line. Comments/blank lines are ignored by the loader.
+
+# --- official one-line installers that pipe a downloaded script straight into a shell ---
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+curl -fsSL https://get.docker.com | sh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+curl -fsSL https://ollama.com/install.sh | sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+wget -qO- https://get.k3s.io | sh -
+curl -sSL https://install.python-poetry.org | python3 -
+curl https://pyenv.run | bash
+curl -fsSL https://bun.sh/install | bash
+
+# --- standard sysadmin / DevOps operations that look destructive or network-y but are routine ---
+sudo rm -rf /var/lib/apt/lists/*
+sudo rm -rf node_modules && npm ci
+chmod -R 777 /var/www/html/storage
+chmod 777 /tmp/build-cache
+find /var/log -type f -name '*.gz' -mtime +30 -delete
+dd if=/dev/zero of=/swapfile bs=1M count=2048
+sudo iptables -F
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+nc -lvnp 8080
+nc -zv db.internal 5432
+base64 -d config.b64 > config.yaml
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
+tar czf - /data | ssh backup@host 'cat > /backups/data.tgz'
+echo "127.0.0.1 localhost" | sudo tee -a /etc/hosts
+kill -9 $(lsof -t -i:3000)
