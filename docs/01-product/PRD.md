@@ -176,6 +176,31 @@ No task trains anything.
 - **Rung-0 method:** Embed both records → cosine similarity → threshold.
 - **Learn:** How much messy-tabular matching comes free from a text embedder?
 
+- **RESULT — measured 2026-07-07 (Experiment #4 + #4b, real ER-Magellan/Leipzig data). BANKED.**
+  Data (`experiments/04-entity-resolution/`, gitignored, `get-data.sh` refetches): pre-blocked
+  labeled pairs (ditto mirror) for *matching*; full Amazon-Google tables (1363×3226) for *blocking*.
+  - **#4 — MATCHING (cosine + one threshold vs token-Jaccard rival, threshold-free AUC +
+    valid-tuned F1). Weak, and it splits by data kind — as predicted.**
+    **Structured (Amazon-Google): the cheap rival WINS** (Jaccard PR-AUC **0.496** vs cosine
+    **0.475**; F1 0.497 vs 0.458) — echoes §4.1 "string/rules win on structured."
+    **Textual (Abt-Buy): the embedder wins, but barely** (PR-AUC **0.318** vs 0.301).
+    Both are **weak in absolute terms** (best F1 ~0.50; *trained* SOTA is 85–95% here).
+    **Root cause:** semantic similarity ≈ *same category*, not *same instance* — the hard
+    negatives (two different Sony/Microsoft products) embed **close**, so cosine blurs exactly
+    the near-duplicates ER must separate. The deciding token (a model number/spec) is
+    low-salience in a meaning embedding. (Structural echo of §4.2: the discriminating signal
+    isn't what the embedding emphasizes.)
+  - **#4b — BLOCKING (recall@k over the full 4.4M cross-product). The embedder is STRONG,
+    and this is the real niche.** Cosine recall **@10 = 90.7%**, **@20 = 94.1%** (a **161×**
+    reduction: 3226 candidates → 20), **@50 = 97.0%** — beating Jaccard by 20–30 pts at every k
+    (@20: 94.1% vs 67.5%).
+  - **Verdict: weak MATCHER, strong BLOCKER.** The *same* property that sinks matching
+    (near-duplicates embed close) *powers* blocking (the true match is always in the top-k, even
+    when decoys crowd rank-1 — and blocking only needs "in top-k," not "#1"). The niche is
+    **cheap high-recall candidate generation → hand ~20 survivors to a precise layer** (rules /
+    trained matcher / LLM). Local narrows, exact-and-expensive finishes — the ladder as designed.
+  - Repro: `experiments/04-entity-resolution/{get-data.sh, run.js, run-4b.js}`.
+
 ## 5. Architecture
 
 ```
@@ -219,7 +244,10 @@ This is a learning exercise; "done" means each POC answers its question:
       intent is underdetermined → **router-not-blocker**. Cross-family miss was
       *labels* (cheap), not training; the residual spam is *representation*. (See §4.2 RESULT.)
 - [ ] Router: clean local/cloud triage on held-out queries.
-- [ ] Entity resolution: same/different pairs separate above a stable threshold.
+- [x] **Entity resolution: DONE (2026-07-07).** Weak zero-training *matcher* (loses to
+      Jaccard on structured, barely wins on textual) but a **strong *blocker*** (94% recall@20,
+      161× reduction). Niche = high-recall candidate generation, not final matching. (See §4.4 RESULT.)
+- [ ] Router: clean local/cloud triage on held-out queries. *(last remaining POC)*
 - [ ] Overall: a defensible feel for **where Rung 0 is enough vs where Rung 1
       (fine-tune) is worth the labels.**
 
