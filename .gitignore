@@ -3,3 +3,7 @@ node_modules/
 *.log.local
 .DS_Store
 experiments/**/data/
+
+# local agent working notes — not part of the public artifact
+.claude/
+.litectx/
