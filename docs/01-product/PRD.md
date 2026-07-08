@@ -7,8 +7,8 @@ committing to any one bet.
 
 | | |
 |---|---|
-| **Status** | Draft — exploration / learning exercise |
-| **Date** | 2026-07-06 |
+| **Status** | Exploration COMPLETE — all 4 POCs measured on real data (see §4.5 Synthesis) |
+| **Date** | 2026-07-06 (updated 2026-07-08) |
 | **Owner** | hamr |
 | **Companion** | `hamr0/LOCAL_INTELLIGENCE.md` (the concepts reference this repo exercises) |
 
@@ -171,6 +171,25 @@ No task trains anything.
 - **Learn:** Can a tiny local classifier be the cost-control linchpin of a
   local-first stack?
 
+- **RESULT — measured 2026-07-08 (Experiment #3 + #3b, real RouterBench data). BANKED.**
+  Data (`experiments/03-router/`, gitignored, `get-data.sh` refetches): RouterBench per-query
+  correctness for 11 LLMs. Honest label (real outcomes, not authored): **escalate ⇔ the SMALL
+  model (Mistral-7B) got it wrong** (base rate **70%**); large = GPT-4. Method: nearest-prototype
+  margin on the **query-text** embedding; threshold-free ROC/PR-AUC vs a prompt-**length** rival
+  and an always-escalate floor.
+  - **#3 — FAIL. Query-text difficulty is not embeddable at Rung 0.** Embedder **ROC-AUC 0.545**
+    (≈ coin flip). It clears the length rival (0.487) but misses the "senses difficulty" bar
+    (≥0.60). Its PR-AUC 0.738 is a **mirage** — barely above the 0.712 always-escalate floor.
+  - **#3b — CONFIRMED the edge was genre, not difficulty.** Within a *single* benchmark (genre
+    held constant) the embedder is flat random: **grade-school-math 0.516, hellaswag 0.514**. On
+    GSM the dumb **length heuristic (0.574) even beats the embedder (0.516)**.
+  - **Verdict: the first clean "genuinely wants Rung 1" result — no cheap escape.** Unlike #2
+    (labels fixed it) or #4 (a reframe fixed it), there is no Rung-0 rescue: difficulty is a
+    **prediction about a future model's behavior**, not a property of the query's *meaning*, so
+    a frozen *meaning* embedding cannot see it. This reproduces, from the Rung-0 side, why the
+    routers that actually work (RouteLLM, RouterBench's own) are **trained**.
+  - Repro: `experiments/03-router/{get-data.sh, run.js, run-3b.js}`.
+
 ### 4.4 Structured-data entity resolution
 - **What:** "Are these two records the **same real-world thing**?"
 - **Rung-0 method:** Embed both records → cosine similarity → threshold.
@@ -200,6 +219,38 @@ No task trains anything.
     **cheap high-recall candidate generation → hand ~20 survivors to a precise layer** (rules /
     trained matcher / LLM). Local narrows, exact-and-expensive finishes — the ladder as designed.
   - Repro: `experiments/04-entity-resolution/{get-data.sh, run.js, run-4b.js}`.
+
+### 4.5 Synthesis — where Rung 0 earns its keep (all four, measured)
+
+All four POCs are now closed on real, public data with pre-registered fail conditions. One
+line predicts every result:
+
+> **The frozen embedder is strong at *similarity / recall* jobs and weak at *judgment* jobs.**
+> It wins when the task is *"find the thing that's close"*; it loses when the task is *"make a
+> decision the query's meaning doesn't contain."*
+
+| POC | Task type | Rung-0 verdict | Why |
+|---|---|---|---|
+| #4 entity-res **blocking** | similarity / recall | **WINS** — 94% recall@20, 161× reduction | true match is always *close*; "in top-k" is enough |
+| #2 command **catching** | similarity / recall | **WINS vs regex** — 90% vs 55% @equal-FP on keyword-free reverse-shells | a novel attack still *resembles* known attacks |
+| #1 log (messy free-text) | similarity / recall | partial — *calm*, unproven on catching | rules collapse on free-text; model at least stays quiet |
+| #1 log (structured) | judgment (novelty) | **LOSES** to a regex | an unseen-template *rule* already owns it |
+| #4 entity-res **matching** | judgment (identity) | **LOSES / weak** | *same category* ≠ *same instance*; near-dupes blur |
+| #2 command **blocking** | judgment (intent) | **LOSES** — 96% installer FPs | intent lives in the URL, not the command text |
+| #3 router | judgment (future difficulty) | **FAILS** — AUC 0.545→~0.51 | difficulty isn't in the query's *meaning* at all |
+
+**The product read.** The small local model's honest role is a **recall-first narrower / router**,
+not a precise decider: it cheaply proposes ("these ~20 records might match", "this command looks
+like an attack") and escalates the *judgment* to a precise layer (a rule, a trained model, an LLM,
+a human). That is exactly the escalation ladder in §1 — and the measurements say the embedder sits
+on its **recall** rungs, never the final-decision rung.
+
+**When Rung 1 (fine-tune) is actually warranted:** only where the signal is real but *not* about
+surface meaning — **#3 router** is the clean case (difficulty must be *learned* from outcome
+labels; RouteLLM does exactly this). #2's *representation* gap (shell-vocab ≠ malicious) is a
+weaker secondary candidate. Everything else is either Rung-0-sufficient (blocking, catching) or a
+job for rules (structured) — **no fine-tune needed**. That is the deliverable this repo set out to
+produce: a measured map of where zero-training is enough.
 
 ## 5. Architecture
 
@@ -243,13 +294,16 @@ This is a learning exercise; "done" means each POC answers its question:
 - [x] **Command anomaly: DONE (2026-07-07).** Strong separation, but per-command
       intent is underdetermined → **router-not-blocker**. Cross-family miss was
       *labels* (cheap), not training; the residual spam is *representation*. (See §4.2 RESULT.)
-- [ ] Router: clean local/cloud triage on held-out queries.
 - [x] **Entity resolution: DONE (2026-07-07).** Weak zero-training *matcher* (loses to
       Jaccard on structured, barely wins on textual) but a **strong *blocker*** (94% recall@20,
       161× reduction). Niche = high-recall candidate generation, not final matching. (See §4.4 RESULT.)
-- [ ] Router: clean local/cloud triage on held-out queries. *(last remaining POC)*
-- [ ] Overall: a defensible feel for **where Rung 0 is enough vs where Rung 1
-      (fine-tune) is worth the labels.**
+- [x] **Router: DONE (2026-07-08).** FAIL at Rung 0 — query-text difficulty is not embeddable
+      (AUC 0.545 overall, ~0.51 within-genre; #3b confirms the edge was task-genre). The one clean
+      "genuinely wants Rung 1" result. (See §4.3 RESULT.)
+- [x] **Overall: DONE (2026-07-08).** Measured map banked in **§4.5 Synthesis**: the embedder wins
+      *similarity/recall* jobs (blocking, catching), loses *judgment* jobs (identity, intent,
+      difficulty, structured novelty). Rung 1 warranted only for #3 (router). Rung 0 is the
+      recall-first narrower, never the final decider.
 
 ## 8. Open questions / next
 
@@ -261,7 +315,11 @@ This is a learning exercise; "done" means each POC answers its question:
 - ~~Log anomaly: templating before embeddings — does the cheap layer cover most
   of the value?~~ **ANSWERED (§4.1):** yes on structured logs (rule beats model);
   the cheap layer is enough there. Model only earns its place on messy free-text.
-- Router: collect real "which model handled this well" labels from usage to fuel
-  a Rung-1 fine-tune.
-- Datasets for the eventual fine-tune: `ai4privacy` (PII), public
-  malicious-command corpora, public log-anomaly sets (HDFS, BGL).
+- **Router (§4.3) is the standout Rung-1 candidate** — measured FAIL at Rung 0 (difficulty not
+  embeddable). The next repo: fine-tune a router on RouterBench-style outcome labels (à la
+  RouteLLM) and see if it clears a usable bar. This is the one POC where a fine-tune is clearly
+  motivated by evidence.
+- Underexplored on the *catching* side: log anomaly (§4.1) is proven *calm* but not proven to
+  *catch* on messy free-text — wants one labeled messy-anomaly set before betting.
+- Datasets for the eventual fine-tune: RouterBench / Chatbot-Arena preference data (router),
+  `ai4privacy` (PII), public malicious-command corpora, public log-anomaly sets (HDFS, BGL).
