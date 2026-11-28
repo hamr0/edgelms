@@ -7,6 +7,15 @@ This repo is an **experiment**, not a shipping library — so the entries below 
 *what was measured and settled* as of what code changed. Every finding is banked in
 [`docs/01-product/PRD.md`](docs/01-product/PRD.md) §4.
 
+## [Unreleased]
+
+### Fixed
+
+- **`get-data.sh` failed on every fresh clone.** `experiments/*/data/` is gitignored, so it never
+  exists after cloning, and all four fetch scripts died on `cd .../data` before downloading
+  anything — the README's reproduction steps only worked on the original machine. Each script now
+  creates `data/` first.
+
 ## [0.1.0] — 2026-07-14 — exploration complete
 
 The four zero-training ("Rung 0") POCs are closed. All were run on **real public data** with
