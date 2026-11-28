@@ -4,7 +4,7 @@
 # got it right. The honest difficulty label writes itself — "escalate-worthy" = the small
 # model failed. No fixtures, no hand-labeling: the labels are real model outcomes.
 set -euo pipefail
-cd "$(dirname "$0")/data"
+mkdir -p "$(dirname "$0")/data" && cd "$(dirname "$0")/data"
 
 curl -fsSL -o routerbench_0shot.pkl \
   "https://huggingface.co/datasets/withmartian/routerbench/resolve/main/routerbench_0shot.pkl"

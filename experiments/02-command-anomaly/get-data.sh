@@ -8,7 +8,7 @@
 #   honeypot.txt — real attacker commands parsed from public Cowrie SSH-honeypot logs
 #   curated.txt  — real published reverse-shell payloads (InternalAllTheThings)
 set -euo pipefail
-cd "$(dirname "$0")/data"
+mkdir -p "$(dirname "$0")/data" && cd "$(dirname "$0")/data"
 
 command -v jq >/dev/null || { echo "need jq (honeypot parse)"; exit 1; }
 

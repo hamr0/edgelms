@@ -9,7 +9,7 @@
 #   Abt-Buy        — "Textual"    (long descriptions, paraphrase)
 # valid split is used ONLY to pick the operating threshold (no test leakage).
 set -euo pipefail
-cd "$(dirname "$0")/data"
+mkdir -p "$(dirname "$0")/data" && cd "$(dirname "$0")/data"
 base="https://raw.githubusercontent.com/megagonlabs/ditto/master/data/er_magellan"
 
 curl -fsSL -o amazon-google.test.txt  "$base/Structured/Amazon-Google/test.txt"
