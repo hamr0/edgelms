@@ -12,6 +12,6 @@
     "all": "npm run log-anomaly && npm run command-anomaly && npm run router && npm run entity-resolution"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.0.0"
+    "@huggingface/transformers": "^4.3.2"
   }
 }
